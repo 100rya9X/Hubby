@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pup &amp; Us</title>
+<meta name="claude:search" content="A couples app with a golden retriever puppy to feed and pat, a days-together counter and mini games. Play bone catch, memory match, tic-tac-toe and truth or dare, write custom treat coupons, and pair two phones to chat once set up. A virtual pet for two.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dff0ff;--card:#fff;--ink:#3b2416;--gold:#f2b24c;--rose:#e85d75;--grass:#9ed36a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d2142;--card:#2b3060;--ink:#fff3e0;--grass:#3f6b45}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d2142;--card:#2b3060;--ink:#fff3e0;--grass:#3f6b45}
+*{box-sizing:inherit}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px Fredoka,system-ui,sans-serif;text-align:center}
+main{max-width:430px;margin:auto;padding:12px 14px 90px}
+h1,h2{margin:8px 0}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:10px 14px}
+button{cursor:pointer}button:active{transform:scale(.95)}
+section{display:none}section.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;justify-content:center;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button.on{background:var(--gold);color:#3b2416}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+#yard{background:linear-gradient(transparent 70%,var(--grass) 70%);border-radius:28px;position:relative}
+#dog{width:230px;max-width:80%;cursor:pointer}
+.tail{transform-origin:160px 175px;animation:wag .8s ease-in-out infinite alternate}
+@keyframes wag{to{transform:rotate(22deg)}}
+.hop{animation:hop .5s}@keyframes hop{50%{transform:translateY(-18px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+meter{width:110px}
+.grid{display:grid;gap:8px;margin:10px 0}
+.grid button{aspect-ratio:1;font-size:30px;padding:0}
+#field{height:320px;position:relative;overflow:hidden;background:var(--card);border-radius:20px;touch-action:none}
+#field span{position:absolute;font-size:34px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{padding:18px 6px}
+#stage{margin-top:14px}#stage .row button{padding:22px}
+#inv{position:fixed;top:8px;left:12px;right:12px;z-index:15}
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);padding:25vh 20px;overflow:auto}
+nav button{padding:8px;font-size:14px}
+#log{height:45vh;overflow-y:auto;background:var(--card);border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:6px}
+#log p{margin:0;padding:8px 12px;border-radius:14px;background:var(--bg);align-self:flex-start;max-width:80%;overflow-wrap:anywhere}
+#log p.me{align-self:flex-end;background:var(--gold);color:#3b2416}
+
+html.t-pastel{color-scheme:light;--bg:linear-gradient(160deg,#ffe0ee,#e4eeff 55%,#e3fbe9);--card:rgba(255,255,255,.55);--ink:#4a2a3f;--gold:#f29bb8;--grass:#b5e59a}
+html.t-sunset{color-scheme:dark;--bg:linear-gradient(170deg,#35205c,#8e3566 55%,#b0503c);--card:rgba(255,255,255,.14);--ink:#fff4e8;--gold:#ffc46b;--grass:#6f7a45}
+html.t-night{color-scheme:dark;--bg:radial-gradient(1.5px 1.5px at 20% 30%,#fff 50%,transparent 51%) 0 0/130px 150px,radial-gradient(1px 1px at 70% 70%,#cdd8ff 50%,transparent 51%) 0 0/90px 110px,linear-gradient(170deg,#0c102e,#241f55 60%,#3a2860);--card:rgba(255,255,255,.1);--ink:#f3f0ff;--gold:#a99bff;--grass:#2f5a4a}
+body{min-height:100vh;background-attachment:fixed}
+button,input,nav,#field,#log{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+button,input,#field,#log{border:1px solid rgba(255,255,255,.45);box-shadow:0 6px 18px rgba(20,10,50,.18),inset 0 1px 0 rgba(255,255,255,.3)}
+button{transition:transform .18s,box-shadow .18s}
+button:active{transform:scale(.93)}
+nav button.on{background:var(--gold);color:#2e1a2a}
+#gate,#inv{background:var(--bg)}
+#yard{border:1px solid rgba(255,255,255,.3);margin-top:12px;overflow:hidden}
+section.on{animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+#dog{animation:breathe 3s ease-in-out infinite;transform-origin:50% 100%}
+#dog.hop{animation:hop .5s}
+@keyframes breathe{50%{transform:scale(1.025,.985)}}
+#dog.excited{animation:bounce .5s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-14px) rotate(2deg)}}
+#dog.excited .tail,#dog.love .tail{animation-duration:.25s}
+#dog.love{animation:sway 1s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+#dog.sleepy{animation-duration:5s}
+#dog.sleepy .tail{animation:none}
+#dog.sleepy circle[r="10"]{transform:scaleY(.18);transform-box:fill-box;transform-origin:center}
+#dog.sleepy circle[r="3.5"]{display:none}
+#fx{position:absolute;inset:0;pointer-events:none;font-size:26px}
+#fx i{position:absolute;bottom:40%;font-style:normal;animation:float 2.4s ease-in infinite}
+@keyframes float{from{opacity:0;transform:translateY(20px)}30%{opacity:1}to{opacity:0;transform:translateY(-90px)}}
+</style>
+</head>
+<body>
+<button id="inv" hidden></button><main>
+<div id="gate" hidden><h1>🐶 Pup &amp; Us</h1><p id="gs">Connecting…</p><button id="google" hidden>Sign in with Google</button><div class="row" id="pair" hidden><button id="make">Create soulmate code</button><input id="code" maxlength="8" placeholder="Partner’s soulmate code"><button id="join">Join</button></div></div>
+<section id="home" class="on">
+<h1><span id="days">0</span> days together</h1>
+<label>Since <input type="date" id="since"></label>
+<div id="yard">
+<svg id="dog" viewBox="0 0 220 230" role="img" aria-label="Golden retriever puppy, tap to pat">
+<path class="tail" d="M155 180q50-5 45-55q-12 30-50 30z" fill="#d98f32"/>
+<ellipse cx="110" cy="170" rx="58" ry="48" fill="#eaa544"/>
+<ellipse cx="110" cy="178" rx="30" ry="35" fill="#ffdca0"/>
+<ellipse cx="80" cy="212" rx="22" ry="14" fill="#f4bb62"/><ellipse cx="140" cy="212" rx="22" ry="14" fill="#f4bb62"/>
+<circle cx="110" cy="90" r="62" fill="#f2b24c"/>
+<path d="M62 48Q15 55 30 130q30 8 42-50zM158 48q47 7 32 82q-30 8-42-50z" fill="#cc8128"/>
+<ellipse cx="110" cy="115" rx="34" ry="28" fill="#ffdca0"/>
+<g fill="#32190c"><circle cx="87" cy="85" r="10"/><circle cx="133" cy="85" r="10"/><ellipse cx="110" cy="104" rx="13" ry="9"/></g>
+<g fill="#fff"><circle cx="91" cy="81" r="3.5"/><circle cx="137" cy="81" r="3.5"/></g>
+<path d="M102 126q8 26 17 0z" fill="#e85d75"/>
+<path d="M90 120q10 12 20-5q10 17 20 5" fill="none" stroke="#32190c" stroke-width="3" stroke-linecap="round"/>
+</svg>
+</div>
+<p id="say" aria-live="polite">Tap me for pats!</p>
+<div>Happy <meter id="happy" max="100"></meter> Tummy <meter id="food" max="100"></meter></div>
+<div class="row"><button id="feed">🦴 Feed (<span id="treats"></span>)</button><button id="check">💞 Daily check-in</button></div>
+<p>Streak: <b id="streak">0</b> days</p>
+</section>
+<section id="games">
+<h2>Game park</h2>
+<div class="menu">
+<button data-g="fetch">🦴 Bone catch</button><button data-g="memory">🐶 Memory match</button>
+<button data-g="ttt">🐾 Paw tic-tac-toe</button><button data-g="truth">💌 Truth or dare</button>
+<button data-g="who">👀 Who’s more likely?</button><button data-g="spin">🎡 Date spinner</button><button data-g="daily">🗓️ Daily question</button><button data-g="rps">✊ Rock paper scissors</button><button data-g="race">🏁 Tap race</button><button data-g="wyr">🤔 Would you rather</button>
+</div>
+<div id="stage"></div>
+</section>
+<section id="gifts">
+<h2>Treat coupons</h2>
+<p>Tap one to give it to your partner.</p>
+<div class="row"><input id="own" maxlength="60" placeholder="Write your own treat"><button id="add">Add treat</button></div>
+<div class="menu" id="coupons"><button>🤗 Long hug</button><button>🎬 Movie night</button><button>💆 Head massage</button><button>🍦 Ice cream date</button><button>🍳 Breakfast made</button><button>🏳️ You win the argument</button></div>
+<h2 id="coupon" aria-live="polite"></h2>
+</section>
+<section id="chat">
+<h2>Our chat</h2>
+<p id="status">Chat needs Firebase setup before two phones can pair.</p>
+<div id="log"></div>
+<div class="row"><input id="msg" maxlength="300" placeholder="Message"><button id="sendb">Send</button><button id="miss">🥺 Miss you</button></div>
+</section>
+</main>
+<nav><button class="on" data-t="home">🐕 Puppy</button><button data-t="games">🎮 Games</button><button data-t="gifts">🎁 Treats</button><button data-t="chat">💬 Chat</button></nav>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],pick=a=>a[Math.random()*a.length|0];
+let S={since:'',happy:60,food:50,treats:3,streak:0,last:'',coupons:[],code:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('pupus')))}catch(e){}
+const day=(d=new Date())=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);
+function draw(){
+S.happy=Math.min(100,S.happy);S.food=Math.min(100,S.food);
+$('#happy').value=S.happy;$('#food').value=S.food;$('#treats').textContent=S.treats;$('#streak').textContent=S.streak;$('#since').value=S.since;
+$('#days').textContent=S.since?Math.max(0,day()-Math.floor(Date.parse(S.since)/864e5)):0;
+try{localStorage.setItem('pupus',JSON.stringify(S))}catch(e){}}
+function say(t){$('#say').textContent=t;const d=$('#dog');d.classList.remove('hop');d.getBoundingClientRect();d.classList.add('hop')}
+$('#since').onchange=e=>{S.since=e.target.value;draw()};
+$('#dog').onclick=()=>{S.happy+=4;say(pick(['Woof! 💛','Belly rub next?','I love you both!','*happy tail*']));draw()};
+$('#feed').onclick=()=>{if(!S.treats)return say('No bones left. Play a game to win some!');S.treats--;S.food+=20;S.happy+=5;say('Yum yum! 🦴');draw()};
+$('#check').onclick=()=>{const t=day();if(S.last===t)return say('Already checked in today 💞');S.streak=S.last===t-1?S.streak+1:1;S.last=t;S.treats+=2;say('Checked in! You earned 2 bones.');draw()};
+let timer;
+all('nav button').forEach(b=>b.onclick=()=>{clearInterval(timer);$('#stage').innerHTML='';all('nav button').forEach(x=>x.classList.toggle('on',x===b));all('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))});
+let send=null;
+function addCoupon(t){const b=document.createElement('button');b.textContent='🎁 '+t;$('#coupons').append(b)}
+S.coupons.forEach(addCoupon);
+$('#add').onclick=()=>{const t=$('#own').value.trim();if(!t)return;S.coupons.push(t);addCoupon(t);$('#own').value='';draw()};
+$('#coupons').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t='🎟️ For you: '+b.textContent;if(send){send(t);$('#coupon').textContent='Sent to your partner 💞'}else $('#coupon').textContent=t+'. Show your partner!'};
+function win(n,msg){S.treats+=n;S.happy+=8;draw();return msg+' +'+n+(n>1?' bones':' bone')}
+const G={
+fetch(el){el.innerHTML='<p id="m">Slide to catch 10 bones</p><div id="field"><span id="pup" style="bottom:0;left:40%">🐶</span></div>';
+const f=$('#field'),p=$('#pup');let got=0,drops=[],n=0;
+f.onpointermove=f.onpointerdown=e=>p.style.left=Math.max(0,Math.min(f.clientWidth-40,e.clientX-f.getBoundingClientRect().left-20))+'px';
+timer=setInterval(()=>{if(n++%22==0){const b=document.createElement('span');b.textContent='🦴';b.style.left=Math.random()*(f.clientWidth-40)+'px';f.append(b);drops.push({b,y:0})}
+drops=drops.filter(d=>{d.y+=6;d.b.style.top=d.y+'px';if(d.y>260&&Math.abs(d.b.offsetLeft-p.offsetLeft)<36){d.b.remove();got++;$('#m').textContent=got+' / 10';return false}if(d.y>320){d.b.remove();return false}return true});
+if(got>=10){clearInterval(timer);$('#m').textContent=win(3,'Good catch!')}},40)},
+memory(el){const c=[...'🐶🦴💖🎾🍪🌸'];const d=[...c,...c].sort(()=>Math.random()-.5);let open=[],done=0,moves=0;
+el.innerHTML='<p id="m">Find the 6 pairs</p><div class="grid" style="grid-template-columns:repeat(4,1fr)">'+d.map(()=>'<button>❔</button>').join('')+'</div>';
+all('#stage .grid button').forEach((b,i)=>b.onclick=()=>{if(open.length>1||b.textContent!=='❔')return;b.textContent=d[i];open.push([b,d[i]]);if(open.length<2)return;moves++;
+if(open[0][1]===open[1][1]){open=[];if(++done==6)$('#m').textContent=win(3,'Done in '+moves+' moves!')}else setTimeout(()=>{open.forEach(o=>o[0].textContent='❔');open=[]},700)})},
+ttt(el){let g=Array(9).fill(''),t='🐾',over=false;
+el.innerHTML='<p id="m">🐾 starts. Pass the phone.</p><div class="grid" style="grid-template-columns:repeat(3,1fr)">'+'<button></button>'.repeat(9)+'</div>';
+all('#stage .grid button').forEach((b,i)=>b.onclick=()=>{if(over||g[i])return;g[i]=b.textContent=t;
+if(['012','345','678','036','147','258','048','246'].some(l=>[...l].every(k=>g[k]===t))){over=true;$('#m').textContent=win(2,t+' wins!')}else if(g.every(Boolean))$('#m').textContent='It’s a draw. Hug it out 🤗';else{t=t==='🐾'?'💖':'🐾';$('#m').textContent=t+' turn'}})},
+truth:el=>cards(el,['Truth: what made you first like me?','Truth: your favorite memory of us?','Truth: what do I do that makes you smile?','Dare: send your silliest selfie','Dare: do your best puppy impression','Dare: give three compliments in 20 seconds','Truth: where should we travel together?']),
+who(el){const list=['Who’s more likely to fall asleep during a movie?','Who says sorry first?','Who steals the food?','Who takes longer to get ready?','Who’s the bigger drama puppy?','Who would forget an anniversary?'];let first,q;
+function next(){let x;do x=pick(list);while(x===q);q=x;first=null;el.innerHTML='<h2>'+q+'</h2><p id="m">Player 1, pick in secret</p><div class="row"><button>Player 1</button><button>Player 2</button></div>';all('#stage .row button').forEach(b=>b.onclick=()=>vote(b.textContent))}
+function vote(v){if(!first){first=v;$('#m').textContent='Pass the phone. Player 2, pick!';return}$('#m').textContent=first===v?win(1,'Match! You both picked '+v+'.'):'No match. Time to debate! 😄';const r=$('#stage .row');r.innerHTML='<button>Next question</button>';r.firstChild.onclick=next}
+next()},
+spin:el=>cards(el,['Sunset walk 🌅','Cook something new together 🍝','Street food hunt 🌮','Stargazing ✨','Board game night 🎲','Recreate your first date 💞'])};
+function cards(el,list){let d=[];const next=()=>{if(!d.length)d=[...list].sort(()=>Math.random()-.5);$('#m').textContent=d.pop()};el.innerHTML='<h2 id="m"></h2><button id="next">Next one</button>';$('#next').onclick=next;next()}
+let votes={},onVotes,deck=[];
+const W='fall asleep during a movie|say sorry first|steal food|take longer to get ready|be dramatic|forget an anniversary|text first|get jealous|cry at a film|get lost|sing in the shower|plan a surprise|overspend while shopping|be late|laugh at the wrong time|adopt a stray puppy|win an argument|sleep till noon|lose their phone|cook something amazing|burn the food|dance in public|get scared by a horror movie|say “I love you” more|give the best hugs|reply late|become famous|keep a secret|start a pillow fight|remember tiny details'.split('|').map(x=>'Who’s more likely to '+x+'?');
+const rows=a=>'<div class="row">'+a.map(t=>'<button>'+t+'</button>').join('')+'</div>';
+const tap=f=>all('#stage .row button').forEach((b,i)=>b.onclick=()=>f(b.textContent,i));
+G.daily=el=>{el.innerHTML='<div id="daily"><h2>'+W[day()%W.length]+'</h2><p id="m"></p>'+rows(['Me','My partner'])+'<input id="q" maxlength="200" placeholder="Ask your own question"> <button id="ask">Send to partner</button></div>';
+onVotes=()=>{if(!$('#daily'))return;const a=votes.me,b=votes.them;$('#stage .row').hidden=!!a;$('#m').textContent=!send?'Pair your phones to answer':!a?(b?'Your partner answered. Your turn!':'Pick your answer'):!b?'Saved. Waiting for your partner…':a!==b?'You both agree! 💞':'You disagree. Time to debate! 😄'};
+tap(v=>{if(send&&!votes.me)send('vote',{day:day(),pick:v})});
+$('#ask').onclick=()=>{const t=$('#q').value.trim();if(!send)$('#m').textContent='Pair your phones first';else if(t){send('❓ '+t);$('#q').value='';$('#m').textContent='Sent! Their reply will show in Chat.'}};onVotes()};
+G.who=el=>{let first;if(!deck.length)deck=[...W].sort(()=>Math.random()-.5);el.innerHTML='<h2>'+deck.pop()+'</h2><p id="m">Player 1, pick in secret</p>'+rows(['Player 1','Player 2']);
+tap(v=>{if(!first){first=v;$('#m').textContent='Pass the phone. Player 2, pick!';return}$('#m').textContent=first===v?win(1,'Match!'):'No match. Debate it! 😄';$('#stage .row').innerHTML='<button>Next question</button>';tap(()=>G.who(el))})};
+G.rps=el=>{let first=-1;el.innerHTML='<h2>Rock paper scissors</h2><p id="m">Player 1, pick in secret</p>'+rows(['✊','✋','✌️']);tap((v,i)=>{if(first<0){first=i;$('#m').textContent='Pass the phone. Player 2, pick!';return}const r=(first-i+3)%3;$('#m').textContent=r?'Player '+r+' wins! 🎉':'Draw!';first=-1})};
+G.race=el=>{let n=[0,0],over;el.innerHTML='<h2>Tap race</h2><p id="m">First to 20 taps wins</p>'+rows(['💙 Player 1','💗 Player 2']);all('#stage .row button').forEach((b,i)=>b.onpointerdown=()=>{if(over)return;over=++n[i]===20;$('#m').textContent=over?'Player '+(i+1)+' wins! 🏆':n[0]+' : '+n[1]})};
+G.wyr=el=>cards(el,['Beach holiday or mountain trip?','Breakfast in bed or dinner under the stars?','Long call or long letter?','Cook together or order in?','Movie marathon or night walk?','Surprise gift or planned date?','Dance together or sing together?']);
+all('[data-g]').forEach(b=>b.onclick=()=>{clearInterval(timer);G[b.dataset.g]($('#stage'));$('#stage').scrollIntoView({behavior:'smooth'})});
+draw();
+const CONFIG={apiKey:"AIzaSyAKJGIcHTJVEtCQeq-Sg2AbWa8lT4Jbz9c",authDomain:"shourya-27.firebaseapp.com",projectId:"shourya-27",storageBucket:"shourya-27.firebasestorage.app",messagingSenderId:"856046531420",appId:"1:856046531420:web:c15c6b21bc9d5092638799"};
+async function cloud(){
+if(!CONFIG)return;
+const status=t=>all('#status,#gs').forEach(e=>e.textContent=t);if(!S.code)$('#gate').hidden=false;status('Connecting…');
+const [A,U,F]=await Promise.all(['app','auth','firestore'].map(n=>import('https://www.gstatic.com/firebasejs/10.12.2/firebase-'+n+'.js')));
+const app=A.initializeApp(CONFIG),db=F.getFirestore(app),auth=U.getAuth(app);
+await auth.authStateReady();
+let user=auth.currentUser;
+if(!user){$('#gate').hidden=false;status('Sign in to pair your phones.');const g=$('#google');g.hidden=false;
+user=await new Promise(res=>g.onclick=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).then(r=>res(r.user),()=>status('Sign-in didn’t finish. Try again.')));g.hidden=true}
+const fail=()=>status('That didn’t work. Check the code and your connection.');
+function listen(){const col=F.collection(db,'couples',S.code,'msgs');live(F,db,user.uid);$('#pair').hidden=true;$('#gate').hidden=true;status('Your soulmate code: '+S.code);let ready=false;
+F.onSnapshot(F.query(col,F.orderBy('at'),F.limitToLast(200)),s=>{votes={};s.docs.forEach(d=>{const m=d.data();if(m.pick&&m.day===day())votes[m.from===user.uid?'me':'them']=m.pick});onVotes?.();$('#log').replaceChildren(...s.docs.filter(d=>!d.data().pick).map(d=>{const p=document.createElement('p');p.textContent=d.data().text;if(d.data().from===user.uid)p.className='me';return p}));$('#log').scrollTop=1e6;
+if(ready&&s.docChanges().some(c=>c.type==='added'&&c.doc.data().from!==user.uid))navigator.vibrate?.(200);ready=true},fail);
+send=(text,more)=>F.addDoc(col,{from:user.uid,text,at:F.serverTimestamp(),...more}).catch(fail)}
+$('#make').onclick=async()=>{const c=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');try{await F.setDoc(F.doc(db,'couples',c),{members:[user.uid]});S.code=c;draw();listen();$('[data-t=chat]').click()}catch(e){fail()}};
+$('#join').onclick=async()=>{const c=$('#code').value.trim().toUpperCase();if(!c)return;try{const r=F.doc(db,'couples',c),s=await F.getDoc(r);if(!s.exists())return fail();if(!s.data().members.includes(user.uid))await F.updateDoc(r,{members:F.arrayUnion(user.uid)});S.code=c;draw();listen()}catch(e){fail()}};
+if(S.code)listen();else{$('#pair').hidden=false;status('Create a code, or enter your partner’s code.')}
+}
+$('#sendb').onclick=()=>{const t=$('#msg').value.trim();if(t&&send){send(t);$('#msg').value=''}};
+$('#miss').onclick=()=>send&&send('🥺 I miss you!');
+let me='',cur='',gs={},push,put;
+const KEYS=['since','happy','food','treats','streak','last','coupons'],shared=()=>Object.fromEntries(KEYS.map(k=>[k,S[k]]));
+const base=draw;draw=()=>{base();push?.(shared())};
+const other=o=>Object.entries(o||{}).find(([k])=>k!==me)?.[1];
+const frame=(t,m,body)=>'<h2>'+t+'</h2><p id="m">'+m+'</p>'+body;
+const again=g=>$('#again').onclick=()=>put({g,by:me,at:Date.now()});
+const view={
+ttt(el){const b=gs.b||Array(9).fill(''),won=u=>['012','345','678','036','147','258','048','246'].some(l=>[...l].every(i=>b[i]===u)),w=b.find(u=>u&&won(u)),over=w||b.every(Boolean);
+el.innerHTML=frame('Paw tic-tac-toe · online',w?(w===me?'You win! 🎉':'Partner wins!'):over?'Draw 🤗':gs.last===me?'Partner’s turn…':'Your turn (🐾)','<div class="grid" style="grid-template-columns:repeat(3,1fr)">'+b.map(u=>'<button>'+(u?u===me?'🐾':'💖':'')+'</button>').join('')+'</div><button id="again">New game</button>');again('ttt');
+all('#stage .grid button').forEach((x,i)=>x.onclick=()=>{if(over||b[i]||gs.last===me)return;b[i]=me;put({...gs,b,last:me});if(won(me))win(2,'')})},
+rps(el){const a=gs.p?.[me],z=other(gs.p),I=['✊','✋','✌️'],done=a!==undefined&&z!==undefined,r=(a-z+3)%3;
+el.innerHTML=frame('Rock paper scissors · online',done?I[a]+' vs '+I[z]+' · '+(r?r===1?'You win! 🎉':'Partner wins!':'Draw!'):a!==undefined?'Waiting for partner…':z!==undefined?'Partner picked. Your turn!':'Pick in secret',a===undefined?rows(I):'<button id="again">Play again</button>');
+if(a===undefined)tap((v,i)=>put({p:{[me]:i}},true));else again('rps')},
+race(el){const a=gs.n?.[me]||0,z=other(gs.n)||0;
+el.innerHTML=frame('Tap race · online',gs.w?(gs.w===me?'You win! 🏆':'Partner wins!'):'You '+a+' : '+z+' Partner · first to 30',rows(['💗 TAP!'])+'<button id="again">New race</button>');again('race');
+$('#stage .row button').onpointerdown=()=>{if(gs.w)return;put(a>28?{n:{[me]:a+1},w:me}:{n:{[me]:a+1}},true);if(a===29)win(2,'')}}};
+const local={...G};
+['ttt','rps','race','truth','wyr','spin'].forEach(k=>G[k]=el=>{if(!me)return local[k](el);cur=k;if(gs.g!==k)put(gs={g:k,by:me,at:Date.now()});(view[k]||local[k])(el)});
+const plain=cards;cards=(el,list)=>{if(!me)return plain(el,list);el.innerHTML='<h2 id="m"></h2><button id="next">Next card</button>';$('#m').textContent=gs.t||'Tap Next. You both see the same card.';$('#next').onclick=()=>{let t;do t=pick(list);while(t===gs.t);put({...gs,t})}};
+all('nav button,[data-g]').forEach(x=>x.addEventListener('click',()=>{cur=''},true));
+function live(F,db,uid){me=uid;const ref=n=>F.doc(db,'couples',S.code,'shared',n),warn=()=>{$('#inv').textContent='⚠️ Publish the new Firestore rules to sync';$('#inv').hidden=false};
+put=(d,merge)=>F.setDoc(ref('game'),d,{merge:!!merge}).catch(warn);
+F.onSnapshot(ref('pet'),s=>{if(s.exists()){Object.assign(S,s.data());base();all('#coupons button').slice(6).forEach(x=>x.remove());S.coupons.forEach(addCoupon)}else if(s.metadata.fromCache)return;push=d=>F.setDoc(ref('pet'),d).catch(warn);if(!s.exists())push(shared())},warn);
+F.onSnapshot(ref('game'),s=>{gs=s.data()||{};const join=!!gs.g&&gs.g!==cur&&gs.by!==me&&Date.now()-gs.at<6e5,tile=$('[data-g='+gs.g+']');$('#inv').hidden=!join;
+if(join){$('#inv').textContent=tile.textContent+': partner is playing. Tap to join';$('#inv').onclick=()=>{$('#inv').hidden=true;$('[data-t=games]').click();tile.click()}}else if(cur&&gs.g===cur)(view[cur]||local[cur])($('#stage'))},warn)}
+
+const theme=()=>{const h=new Date().getHours();document.documentElement.className=h>=5&&h<12?'t-pastel':h>=12&&h<19?'t-sunset':'t-night'};
+theme();setInterval(theme,6e4);
+const fx=document.createElement('div');fx.id='fx';$('#yard').append(fx);
+let moodTimer;
+function mood(m){const d=$('#dog');d.classList.remove('love','excited','sleepy');if(m)d.classList.add(m);
+const e={love:'\u{1F496}',excited:'\u2728',sleepy:'\u{1F4A4}'}[m];
+fx.innerHTML=e?[12,30,68,84].map((x,i)=>'<i style="left:'+x+'%;animation-delay:'+i*.5+'s">'+e+'</i>').join(''):''}
+const rest=()=>{const h=new Date().getHours();mood(h>=22||h<6?'sleepy':'')};
+const bark=say;say=t=>{bark(t);setTimeout(()=>$('#dog').classList.remove('hop'),500);clearTimeout(moodTimer);mood(/Yum|Checked/.test(t)?'excited':'love');moodTimer=setTimeout(rest,4000)};
+rest();
+cloud().catch(()=>all('#status,#gs').forEach(e=>e.textContent='Couldn’t connect. Check your Firebase setup.'));
+</script>
+</body>
+</html>
